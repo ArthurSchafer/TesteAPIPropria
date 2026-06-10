@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Cadastro MockAPI</title>
+</head>
+<body>
+  <h1>Cadastro de Itens</h1>
+  <input type="hidden" id="id">
+  <label>Nome: <input type="text" id="name"></label><br><br>
+  <label>Idade: <input type="number" id="idade"></label><br><br>
+  <label>Preço: <input type="number" step="any" id="preco"></label><br><br>
+  <label>Local: <input type="text" id="local"></label><br><br>
+  <label>Nota: <input type="number" step="any" id="nota"></label><br><br>
+  <button onclick="salvar()">Salvar</button>
+  <button onclick="limparCampos()">Limpar</button>
+  <hr>
+  <h2>Lista de Itens</h2>
+  <button onclick="listar()">Atualizar Lista</button>
+  <ul id="lista"></ul>
+  <pre id="resposta"></pre>
+  <script>
+    const API_URL = 'https://6a28a3284e1e783349a5ce85.mockapi.io/api/cardapiodeputeiro/putas';
+
+    async function listar() {
+      const response = await fetch(API_URL, { method: 'GET' });
+      const dados = await response.json();
+      const lista = document.getElementById('lista');
+      lista.innerHTML = '';
+      dados.forEach(item => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>ID:</strong> ${item.id}<br>
+        <strong>Nome:</strong> ${item.name}<br>
+        <strong>Idade:</strong> ${item.idade}<br>
+        <strong>Preço:</strong> ${item.preco}<br>
+        <strong>Local:</strong> ${item.local}<br>
+        <strong>Nota:</strong> ${item.nota}<br><br>
+        <button onclick="editar('${item.id}','${item.name}','${item.idade}','${item.preco}','${item.local}','${item.nota}')">Editar</button>
+        <button onclick="excluir('${item.id}')">Excluir</button><hr>`;
+        lista.appendChild(li);
+      });
+    }
+
+    async function salvar() {
+      const id = document.getElementById('id').value;
+      const name = document.getElementById('name').value;
+      const idade = Number(document.getElementById('idade').value);
+      const preco = Number(document.getElementById('preco').value);
+      const local = document.getElementById('local').value;
+      const nota = Number(document.getElementById('nota').value);
+      const item = { name, idade, preco, local, nota };
+      let response;
+      if (id == '') {
+        response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(item)
+        });
+      } else {
+        response = await fetch(`${API_URL}/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(item)
+        });
+      }
+      const data = await response.json();
+      document.getElementById('resposta').textContent = JSON.stringify(data, null, 2);
+      limparCampos();
+      listar();
+    }
+
+    function editar(id, name, idade, preco, local, nota) {
+      document.getElementById('id').value = id;
+      document.getElementById('name').value = name;
+      document.getElementById('idade').value = idade;
+      document.getElementById('preco').value = preco;
+      document.getElementById('local').value = local;
+      document.getElementById('nota').value = nota;
+    }
+
+    async function excluir(id) {
+      const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+      const data = await response.json();
+      document.getElementById('resposta').textContent = JSON.stringify(data, null, 2);
+      listar();
+    }
+
+    function limparCampos() {
+      document.getElementById('id').value = '';
+      document.getElementById('name').value = '';
+      document.getElementById('idade').value = '';
+      document.getElementById('preco').value = '';
+      document.getElementById('local').value = '';
+      document.getElementById('nota').value = '';
+    }
+
+    listar();
+  </script>
+</body>
+</html>
